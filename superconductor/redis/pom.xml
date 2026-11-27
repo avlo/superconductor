@@ -15,7 +15,7 @@
 
   <properties>
     <spring-boot-embedded-redis.version>1.0.1</spring-boot-embedded-redis.version>
-    <testcontainers.version>1.21.3</testcontainers.version>
+    <testcontainers.version>1.21.4</testcontainers.version>
   </properties>
 
   <dependencies>

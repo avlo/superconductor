@@ -13,8 +13,8 @@ dependencies {
   testImplementation 'com.prosilion:subdivisions:' + subdivisionsVersion
 
 //  runtimeOnly('org.springframework.boot:spring-boot-starter-data-redis-reactive')
-  api('org.springframework.boot:spring-boot-starter-data-redis-reactive:3.5.6')
-  annotationProcessor('org.springframework.boot:spring-boot-starter-data-redis-reactive:3.5.6')
+  api('org.springframework.boot:spring-boot-starter-data-redis-reactive:3.5.16')
+  annotationProcessor('org.springframework.boot:spring-boot-starter-data-redis-reactive:3.5.16')
 
   implementation 'org.springframework.boot:spring-boot-starter'
   implementation 'org.springframework.boot:spring-boot-configuration-processor'
@@ -26,7 +26,7 @@ dependencies {
   developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 
   testImplementation 'org.springframework.boot:spring-boot-testcontainers'
-  def testcontainers = '1.21.3'
+  def testcontainers = '1.21.4'
   testImplementation "org.testcontainers:testcontainers:" + testcontainers
   testImplementation 'org.testcontainers:junit-jupiter:' + testcontainers
 

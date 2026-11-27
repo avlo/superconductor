@@ -21,7 +21,7 @@ dependencies {
     developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
     
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
-    def testcontainers = '1.21.3'
+    def testcontainers = '1.21.4'
     testImplementation "org.testcontainers:testcontainers:" + testcontainers
     testImplementation 'org.testcontainers:junit-jupiter:' + testcontainers
     

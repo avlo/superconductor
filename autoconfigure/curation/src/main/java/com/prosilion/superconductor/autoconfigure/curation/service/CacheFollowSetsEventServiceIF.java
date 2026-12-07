@@ -10,6 +10,7 @@ import java.util.List;
 import lombok.NonNull;
 
 public interface CacheFollowSetsEventServiceIF extends CacheTagMappedEventServiceIF<FollowSetsEvent, AddressTag>, EventMaterializer<FollowSetsEvent> {
+//  TODO: below should always and only return a single FollowSetEvent
   List<FollowSetsEvent> getBy(@NonNull PubKeyTag pubKeyTag);
   List<BadgeAwardReputationEvent> getBadgeAwardReputationEvents(@NonNull FollowSetsEvent followSetsEvent);
 }

@@ -1,6 +1,5 @@
 package com.prosilion.superconductor.autoconfigure.curation.plugin.kind;
 
-import com.prosilion.nostr.NostrException;
 import com.prosilion.nostr.enums.Kind;
 import com.prosilion.nostr.event.AddressableEvent;
 import com.prosilion.nostr.event.DeletionEvent;
@@ -24,14 +23,16 @@ import com.prosilion.superconductor.base.cache.CacheServiceIF;
 import com.prosilion.superconductor.base.service.event.plugin.EventPlugin;
 import com.prosilion.superconductor.base.service.event.plugin.kind.PublishingEventKindPlugin;
 import com.prosilion.superconductor.base.service.request.subscriber.NotifierService;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class FollowSetsEventKindPlugin extends PublishingEventKindPlugin { // kind 30_000
@@ -93,13 +94,13 @@ public class FollowSetsEventKindPlugin extends PublishingEventKindPlugin { // ki
   @Override
   public Optional<GenericEventRecord> processIncomingEvent(@NonNull EventIF incomingFollowSetsEvent, @NonNull Relay fromRelay) {
     log.info("processing incoming FollowSetsEvent\n{}", incomingFollowSetsEvent.createPrettyPrintJson());
-    
+
     Optional<GenericEventRecord> existingEvent = cacheServiceIF.getEventByEventId(incomingFollowSetsEvent.getId());
     if (existingEvent.isPresent()) {
       log.info("FollowSetsEvent already exists, just return it");
       return existingEvent;
     }
-    
+
     PubKeyTag recipientPubKeyTag = incomingFollowSetsEvent.getTypeSpecificTags(PubKeyTag.class).getFirst();
     log.debug("(1of9) getting incomingFollowSetsEvent's BadgeSetsEventList...");
     Map<AddressTag, BadgeSetsEvent> reconstructedFollowSetsEventBadgeSetsEvents =
@@ -159,12 +160,18 @@ public class FollowSetsEventKindPlugin extends PublishingEventKindPlugin { // ki
              new PubKeyTag(followSetsEvent.getAwardRecipientPublicKey())).stream().filter(Predicate.not(followSetsEvent::equals))
           .toList();
 
-    if (filteredOutNewIncomingFollowSet.size() > 1)
-      throw new NostrException("found more than one follow sets for a given recipient");
+    if (filteredOutNewIncomingFollowSet.size() > 1) {
+//      throw new NostrException("found more than one follow sets for a given recipient");
+      log.info("****** WARNING: found more than one follow sets for recipient [{}]", followSetsEvent.getAwardRecipientPublicKey());
+      log.info("****** WARNING: {}", filteredOutNewIncomingFollowSet.stream().map(
+         FollowSetsEvent::createPrettyPrintJson).collect(Collectors.joining(",\n")));
+    }
+
     if (filteredOutNewIncomingFollowSet.isEmpty())
       log.debug("no existing FollowSetsEvent found for recipient [{}], return Optional.empty()", followSetsEvent.getAwardRecipientPublicKey());
 
-    return filteredOutNewIncomingFollowSet.stream().findFirst();
+    Optional<FollowSetsEvent> max = filteredOutNewIncomingFollowSet.stream().max(Comparator.comparing(FollowSetsEvent::getCreatedAt));
+    return max;
   }
 
   private void deletePrevious(EventIF eventIF) {

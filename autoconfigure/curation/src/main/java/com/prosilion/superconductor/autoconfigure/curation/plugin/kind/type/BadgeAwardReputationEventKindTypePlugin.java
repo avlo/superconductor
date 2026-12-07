@@ -1,10 +1,8 @@
 package com.prosilion.superconductor.autoconfigure.curation.plugin.kind.type;
 
-import com.prosilion.nostr.NostrException;
 import com.prosilion.nostr.event.EventIF;
 import com.prosilion.nostr.event.FollowSetsEvent;
 import com.prosilion.nostr.event.GenericEventRecord;
-import com.prosilion.nostr.event.UniqueAddressTagEvent;
 import com.prosilion.nostr.event.curated.BadgeAwardReputationEvent;
 import com.prosilion.nostr.event.curated.BadgeDefinitionReputationEvent;
 import com.prosilion.nostr.event.curated.BadgeSetsEvent;
@@ -20,10 +18,16 @@ import com.prosilion.superconductor.base.cache.CacheServiceIF;
 import com.prosilion.superconductor.base.service.event.DeleteEventServiceIF;
 import com.prosilion.superconductor.base.service.event.plugin.kind.type.EventKindTypePluginIF;
 import com.prosilion.superconductor.base.service.event.plugin.kind.type.PublishingEventKindTypePlugin;
+import static com.prosilion.superconductor.base.service.event.plugin.kind.type.SuperconductorKindType.BADGE_AWARD_REPUTATION_EXTERNAL_IDENTITY_TAG;
 import com.prosilion.superconductor.base.service.request.subscriber.NotifierService;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,11 +35,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
-
-import static com.prosilion.superconductor.base.service.event.plugin.kind.type.SuperconductorKindType.BADGE_AWARD_REPUTATION_EXTERNAL_IDENTITY_TAG;
 
 @Slf4j
 // our SportsCar extends CarDecorator
@@ -82,7 +81,7 @@ public class BadgeAwardReputationEventKindTypePlugin extends PublishingEventKind
 
     Map<AddressTag, BadgeAwardReputationEvent> previousReputationEventsMappedByAddressTag = existingBadgeAwardReputationEvents.stream()
        .collect(Collectors.toMap(
-          UniqueAddressTagEvent::getAddressTag,
+          BadgeAwardReputationEvent::getAddressTag,
           Function.identity()));
 
     List<BadgeAwardReputationEvent> newReputationEvents =
@@ -156,13 +155,17 @@ public class BadgeAwardReputationEventKindTypePlugin extends PublishingEventKind
     List<FollowSetsEvent> existingFollowSetsNotEqualToIncomingFollowSets = recipientExistingFollowSetsEvent.stream().filter(Predicate.not(incomingFollowSetsEvent::equals)).toList();
 
     if (existingFollowSetsNotEqualToIncomingFollowSets.size() > 1) {
-      throw new NostrException("found more than one follow sets for a given recipient");
+//      throw new NostrException("found more than one follow sets for a given recipient");
+      log.info("****** WARNING: found more than one follow sets for recipient [{}]", incomingFollowSetsEvent.getAwardRecipientPublicKey());
+      log.info("****** WARNING: {}", existingFollowSetsNotEqualToIncomingFollowSets.stream().map(
+         FollowSetsEvent::createPrettyPrintJson).collect(Collectors.joining(",\n")));
     }
     if (existingFollowSetsNotEqualToIncomingFollowSets.isEmpty()) {
       log.debug("no existing FollowSetsEvent found for recipient [{}], return Optional.empty()", incomingFollowSetsEvent.getAwardRecipientPublicKey());
     }
 
-    return existingFollowSetsNotEqualToIncomingFollowSets.stream().findFirst();
+    Optional<FollowSetsEvent> max = existingFollowSetsNotEqualToIncomingFollowSets.stream().max(Comparator.comparing(FollowSetsEvent::getCreatedAt));
+    return max;
   }
 
   private final BiFunction<List<BadgeSetsEvent>, AddressTag, List<CuratedBadgeAwardCanonicalEvent>> getCuratedBadgeAwardEventListOfMatchingBadgeDefnRepnEventFxn =

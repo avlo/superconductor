@@ -7,14 +7,13 @@ import com.prosilion.nostr.event.curated.CuratedBadgeAwardCanonicalEvent;
 import com.prosilion.nostr.event.curated.CuratedFormulaEvent;
 import com.prosilion.nostr.event.internal.Relay;
 import com.prosilion.nostr.tag.AddressTag;
+import com.prosilion.nostr.tag.ExternalIdentityTag;
 import com.prosilion.nostr.user.Identity;
 import com.prosilion.nostr.user.PublicKey;
+import lombok.NonNull;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Stream;
-import lombok.NonNull;
-
-import static com.prosilion.superconductor.base.service.event.plugin.kind.type.SuperconductorKindType.BADGE_AWARD_REPUTATION_EXTERNAL_IDENTITY_TAG;
 
 public class ReputationCalculator implements ReputationCalculatorIF {
   private final Identity instanceIdentity;
@@ -41,6 +40,7 @@ public class ReputationCalculator implements ReputationCalculatorIF {
              .filter(curatedFormulaEvent ->
                 contains(curatedBadgeAwardCanonicalEventList, curatedFormulaEvent)),
           previousReputationEvent),
+       previousReputationEvent.getExternalIdentityTag(),
        previousReputationEvent.getBadgeDefinitionEvent());
   }
 
@@ -57,11 +57,12 @@ public class ReputationCalculator implements ReputationCalculatorIF {
   private BadgeAwardReputationEvent createReputationEvent(
      @NonNull PublicKey badgeReceiverPubkey,
      @NonNull String score,
+     @NonNull ExternalIdentityTag externalIdentityTag,
      @NonNull BadgeDefinitionReputationEvent badgeDefinitionReputationEvent) throws NostrException {
     BadgeAwardReputationEvent badgeAwardReputationEvent = new BadgeAwardReputationEvent(
        instanceIdentity,
        badgeReceiverPubkey,
-       BADGE_AWARD_REPUTATION_EXTERNAL_IDENTITY_TAG,
+       externalIdentityTag,
        badgeDefinitionReputationEvent,
        new BigDecimal(score),
        new Relay(relayUrl));

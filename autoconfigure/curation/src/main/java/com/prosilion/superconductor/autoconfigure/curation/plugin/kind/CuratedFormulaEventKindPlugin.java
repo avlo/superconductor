@@ -5,6 +5,8 @@ import com.prosilion.nostr.event.EventIF;
 import com.prosilion.nostr.event.GenericEventRecord;
 import com.prosilion.nostr.event.curated.CuratedFormulaEvent;
 import com.prosilion.nostr.event.internal.Relay;
+import com.prosilion.nostr.tag.AddressTag;
+import com.prosilion.nostr.tag.IdentifierTag;
 import com.prosilion.nostr.tag.RelayTag;
 import com.prosilion.superconductor.autoconfigure.curation.service.CacheCuratedFormulaEventServiceIF;
 import com.prosilion.superconductor.base.service.event.plugin.EventPluginIF;
@@ -38,6 +40,17 @@ public class CuratedFormulaEventKindPlugin extends NonPublishingEventKindPlugin 
 
     if (cacheCuratedFormulaEventServiceIF.getEvent(incomingCuratedFormulaEvent.getId(), guaranteedSourceRelay).isPresent()) {
       log.info("return already existing identical incomingCuratedFormulaEvent");
+      return Optional.of(incomingCuratedFormulaEvent.asGenericEventRecord());
+    }
+
+    if (cacheCuratedFormulaEventServiceIF.getByAuthorAndIdentifierTag(
+       incomingCuratedFormulaEvent.getPublicKey(), incomingCuratedFormulaEvent.requireFirstTag(IdentifierTag.class)).isPresent()) {
+      log.info("return already existing identical incomingCuratedFormulaEvent via getByExpanded(AddressTag)");
+      return Optional.of(incomingCuratedFormulaEvent.asGenericEventRecord());
+    }
+
+    if (cacheCuratedFormulaEventServiceIF.getByDirect(incomingCuratedFormulaEvent.requireFirstTag(AddressTag.class)).isPresent()) {
+      log.info("return already existing identical incomingCuratedFormulaEvent via getByExpanded(AddressTag)");
       return Optional.of(incomingCuratedFormulaEvent.asGenericEventRecord());
     }
 

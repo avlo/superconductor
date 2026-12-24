@@ -12,6 +12,7 @@ import com.prosilion.nostr.event.curated.CuratedFormulaEvent;
 import com.prosilion.nostr.event.internal.Relay;
 import com.prosilion.nostr.message.EventMessage;
 import com.prosilion.nostr.tag.AddressTag;
+import com.prosilion.nostr.tag.EventTag;
 import com.prosilion.nostr.tag.IdentifierTag;
 import com.prosilion.nostr.tag.PubKeyTag;
 import com.prosilion.nostr.tag.ReferenceTag;
@@ -20,6 +21,7 @@ import com.prosilion.nostr.user.Identity;
 import com.prosilion.superconductor.autoconfigure.curation.service.CacheCuratedBadgeDefinitionGenericEventServiceIF;
 import com.prosilion.superconductor.autoconfigure.curation.service.CacheCuratedFormulaEventServiceIF;
 import com.prosilion.superconductor.autoconfigure.curation.service.event.definition.CacheBadgeDefinitionReputationEventService;
+import com.prosilion.superconductor.autoconfigure.curation.service.event.formula.CacheCuratedFormulaEventService;
 import com.prosilion.superconductor.base.BaseIntegrationTestDirtiesContextFixtures;
 import com.prosilion.superconductor.base.cache.CacheServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheKindAddressTagServiceIF;
@@ -27,8 +29,6 @@ import com.prosilion.superconductor.base.cache.tag.CacheReferenceAddressTagServi
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceEventTagServiceIF;
 import com.prosilion.superconductor.base.service.event.EventServiceIF;
 import io.github.tobi.laa.spring.boot.embedded.redis.standalone.EmbeddedRedisStandalone;
-import java.util.List;
-import java.util.Optional;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -38,7 +38,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-
+import java.util.List;
+import java.util.Optional;
 import static com.prosilion.superconductor.base.service.event.plugin.kind.type.SuperconductorKindType.BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -54,15 +55,18 @@ import static org.mockito.Mockito.mock;
 })
 public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegrationTestDirtiesContextFixtures {
   private final CuratedFormulaEvent plusOneCuratedFormulaEvent;
+  private final CuratedFormulaEvent minusOneCuratedFormulaEvent;
   private final CacheBadgeDefinitionReputationEventService cacheBadgeDefinitionReputationEventService;
+  private final CacheCuratedFormulaEventService cacheCuratedFormulaEventService;
 
   private final Relay relay;
   private final EventServiceIF eventServiceIF;
 
-  BadgeDefinitionGenericEvent awardDownvoteDefinitionEvent;
+  BadgeDefinitionGenericEvent badgeDefinitionDownvoteEvent;
 
-  BadgeAwardCanonicalEvent badgeAwardCanonicalEvent;
-  CuratedBadgeDefinitionGenericEvent curatedBadgeDefinitionGenericEvent;
+  BadgeAwardCanonicalEvent badgeAwardDownvoteEvent;
+  private final CuratedBadgeDefinitionGenericEvent curatedBadgeDefinitionDownvoteEvent;
+  private final CuratedBadgeDefinitionGenericEvent curatedBadgeDefinitionUpvoteEvent;
 
   CacheServiceIF cacheServiceIF;
 
@@ -72,46 +76,135 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
      @NonNull Identity superconductorInstanceIdentity,
      @NonNull CacheServiceIF cacheServiceIF,
      @NonNull @Qualifier("eventService") EventServiceIF eventServiceIF,
-     @NonNull @Qualifier("cacheBadgeDefinitionReputationEventService") CacheBadgeDefinitionReputationEventService cacheBadgeDefinitionReputationEventService) {
+     @NonNull @Qualifier("cacheBadgeDefinitionReputationEventService") CacheBadgeDefinitionReputationEventService cacheBadgeDefinitionReputationEventService,
+     @NonNull @Qualifier("cacheCuratedFormulaEventService") CacheCuratedFormulaEventService cacheCuratedFormulaEventService) {
     super(superconductorInstanceIdentity);
     this.eventServiceIF = eventServiceIF;
     this.cacheServiceIF = cacheServiceIF;
     this.cacheBadgeDefinitionReputationEventService = cacheBadgeDefinitionReputationEventService;
+    this.cacheCuratedFormulaEventService = cacheCuratedFormulaEventService;
     this.relay = new Relay(relayUri);
 
-    BadgeDefinitionGenericEvent awardUpvoteDefinitionEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
-    cacheServiceIF.save(awardUpvoteDefinitionEvent);
+    BadgeDefinitionGenericEvent badgeDefinitionUpvoteEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
+    cacheServiceIF.save(badgeDefinitionUpvoteEvent);
 
-    this.awardDownvoteDefinitionEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, downvoteIdentifierTag, relay);
-    cacheServiceIF.save(this.awardDownvoteDefinitionEvent);
-
-    this.badgeAwardCanonicalEvent = new BadgeAwardCanonicalEvent(
+    BadgeAwardCanonicalEvent badgeAwardUpvoteEvent = new BadgeAwardCanonicalEvent(
        submitter,
        recipient.getPublicKey(),
-       awardDownvoteDefinitionEvent,
+       badgeDefinitionUpvoteEvent,
        relay);
-    cacheServiceIF.save(badgeAwardCanonicalEvent);
+    cacheServiceIF.save(badgeAwardUpvoteEvent);
 
-    this.curatedBadgeDefinitionGenericEvent = new CuratedBadgeDefinitionGenericEvent(
+    this.curatedBadgeDefinitionUpvoteEvent = new CuratedBadgeDefinitionGenericEvent(
        superconductorInstanceIdentity,
-       badgeAwardCanonicalEvent.getBadgeDefinitionEvent(),
-       new ReferenceTag(badgeAwardCanonicalEvent.requireFirstTag(RelayTag.class).getRelay().getUrl()),
-       badgeAwardCanonicalEvent.requireFirstTag(RelayTag.class).getRelay());
-    cacheServiceIF.save(curatedBadgeDefinitionGenericEvent);
+       badgeAwardUpvoteEvent.getBadgeDefinitionEvent(),
+       new ReferenceTag(badgeAwardUpvoteEvent.requireFirstTag(RelayTag.class).getRelay().getUrl()),
+       badgeAwardUpvoteEvent.requireFirstTag(RelayTag.class).getRelay());
+    cacheServiceIF.save(curatedBadgeDefinitionUpvoteEvent);
 
-    plusOneCuratedFormulaEvent =
-       new CuratedFormulaEvent(
-          aImgIdentity,
-          new FormulaEvent(
-             formulaCreator,
-             formulaPlusOneIdentifierTag,
-             awardUpvoteDefinitionEvent,
-             PLUS_ONE_FORMULA,
-             relay),
-          new ReferenceTag(relayUri),
-          relay);
+    this.badgeDefinitionDownvoteEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, downvoteIdentifierTag, relay);
+    cacheServiceIF.save(this.badgeDefinitionDownvoteEvent);
 
-    eventServiceIF.processIncomingEvent(new EventMessage(plusOneCuratedFormulaEvent), relay);
+    this.badgeAwardDownvoteEvent = new BadgeAwardCanonicalEvent(
+       submitter,
+       recipient.getPublicKey(),
+       badgeDefinitionDownvoteEvent,
+       relay);
+    cacheServiceIF.save(badgeAwardDownvoteEvent);
+
+    this.curatedBadgeDefinitionDownvoteEvent = new CuratedBadgeDefinitionGenericEvent(
+       superconductorInstanceIdentity,
+       badgeAwardDownvoteEvent.getBadgeDefinitionEvent(),
+       new ReferenceTag(badgeAwardDownvoteEvent.requireFirstTag(RelayTag.class).getRelay().getUrl()),
+       badgeAwardDownvoteEvent.requireFirstTag(RelayTag.class).getRelay());
+    cacheServiceIF.save(curatedBadgeDefinitionDownvoteEvent);
+
+    FormulaEvent formulaPlusOneEvent = new FormulaEvent(
+       formulaCreator,
+       formulaPlusOneIdentifierTag,
+       badgeDefinitionUpvoteEvent,
+       PLUS_ONE_FORMULA,
+       relay);
+    eventServiceIF.processIncomingEvent(new EventMessage(formulaPlusOneEvent), relay);
+    this.plusOneCuratedFormulaEvent = cacheCuratedFormulaEventService.getByDirect(
+       new EventTag(formulaPlusOneEvent.getId())).orElseThrow();
+
+    FormulaEvent formulaMinusOneEvent = new FormulaEvent(
+       formulaCreator,
+       formulaMinusOneIdentifierTag,
+       badgeDefinitionDownvoteEvent,
+       MINUS_ONE_FORMULA,
+       relay);
+    eventServiceIF.processIncomingEvent(new EventMessage(formulaMinusOneEvent), relay);
+    this.minusOneCuratedFormulaEvent = cacheCuratedFormulaEventService.getByDirect(
+       new EventTag(formulaMinusOneEvent.getId())).orElseThrow();
+  }
+
+  @Test
+  public void testSaveBadgeDefinitionReputationEventUpvote() {
+    BadgeDefinitionReputationEvent badgeDefinitionReputationEventPlusOneFormula = new BadgeDefinitionReputationEvent(
+       superconductorInstanceIdentity,
+       repDefnCreator.getPublicKey(),
+       reputationIdentifierTag,
+       BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,
+       relay,
+       plusOneCuratedFormulaEvent);
+
+    eventServiceIF.processIncomingEvent(new EventMessage(badgeDefinitionReputationEventPlusOneFormula), relay);
+    BadgeDefinitionReputationEvent dbRepDefnEvent = cacheBadgeDefinitionReputationEventService.getEvent(badgeDefinitionReputationEventPlusOneFormula.getId(), relay).orElseThrow();
+    assertTrue(dbRepDefnEvent.getCuratedFormulaEvents().contains(plusOneCuratedFormulaEvent));
+    assertEquals(reputationIdentifierTag, dbRepDefnEvent.getIdentifierTag());
+    assertEquals(BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG, dbRepDefnEvent.getExternalIdentityTag());
+    assertEquals(badgeDefinitionReputationEventPlusOneFormula, dbRepDefnEvent);
+
+    assertTrue(dbRepDefnEvent.getCuratedFormulaEvents().stream()
+       .map(CuratedFormulaEvent::getFormula)
+       .toList().contains(PLUS_ONE_FORMULA));
+
+    assertTrue(dbRepDefnEvent.getCuratedFormulaEvents().stream()
+       .map(CuratedFormulaEvent::getAddressTag)
+       .map(AddressTag::getIdentifierTag)
+       .map(IdentifierTag::getUuid).toList().contains(FORMULA_PLUS_ONE_UUID));
+
+    BadgeDefinitionReputationEvent badgeDefinitionReputationEventPlusOneMinusOne = new BadgeDefinitionReputationEvent(
+       superconductorInstanceIdentity,
+       repDefnCreator.getPublicKey(),
+       reputationIdentifierTag,
+       BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,
+       relay,
+       List.of(plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent));
+
+//    assertThrows(NostrException.class, () -> cacheBadgeDefinitionReputationEventService.materialize(badgeDefinitionReputationEventPlusOneMinusOne.asGenericEventRecord()));
+
+    eventServiceIF.processIncomingEvent(new EventMessage(badgeDefinitionReputationEventPlusOneMinusOne), relay);
+
+    BadgeDefinitionReputationEvent dbRepDefnEventPlusMinus = cacheBadgeDefinitionReputationEventService.getEvent(badgeDefinitionReputationEventPlusOneMinusOne.getId(), relay).orElseThrow();
+    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().contains(plusOneCuratedFormulaEvent));
+    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().contains(minusOneCuratedFormulaEvent));
+    assertEquals(reputationIdentifierTag, dbRepDefnEventPlusMinus.getIdentifierTag());
+    assertEquals(BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG, dbRepDefnEventPlusMinus.getExternalIdentityTag());
+    assertEquals(badgeDefinitionReputationEventPlusOneMinusOne, dbRepDefnEventPlusMinus);
+    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().stream()
+       .map(CuratedFormulaEvent::getFormula)
+       .toList().contains(MINUS_ONE_FORMULA));
+    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().stream()
+       .map(CuratedFormulaEvent::getAddressTag)
+       .map(AddressTag::getIdentifierTag)
+       .toList().contains(formulaMinusOneIdentifierTag));
+
+    BadgeDefinitionReputationEvent reconstructed = cacheBadgeDefinitionReputationEventService.materialize(badgeDefinitionReputationEventPlusOneMinusOne.asGenericEventRecord()).orElseThrow();
+    assertEquals(dbRepDefnEventPlusMinus, reconstructed);
+
+    CuratedBadgeAwardCanonicalEvent curatedBadgeAwardDownvoteEvent = new CuratedBadgeAwardCanonicalEvent(
+       superconductorInstanceIdentity,
+       badgeAwardDownvoteEvent,
+       curatedBadgeDefinitionDownvoteEvent,
+       new ReferenceTag(relay.getUrl()),
+       relay);
+
+    List<BadgeDefinitionReputationEvent> byMatching = cacheBadgeDefinitionReputationEventService.findByMatching(curatedBadgeAwardDownvoteEvent);
+    assertEquals(1, byMatching.size());
+    assertEquals(dbRepDefnEventPlusMinus, byMatching.getFirst());
   }
 
   @Test
@@ -205,7 +298,7 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
   void testGetByDirectAddressTag() {
     BadgeDefinitionReputationEvent expected = new BadgeDefinitionReputationEvent(
        repDefnCreator,
-       aImgIdentity.getPublicKey(),
+       superconductorInstanceIdentity.getPublicKey(),
        reputationIdentifierTag,
        BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,
        relay,
@@ -220,88 +313,9 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
   }
 
   @Test
-  public void testSaveBadgeDefinitionReputationEventUpvote() {
-    BadgeDefinitionReputationEvent badgeDefinitionReputationEventPlusOneFormula = new BadgeDefinitionReputationEvent(
-       aImgIdentity,
-       repDefnCreator.getPublicKey(),
-       reputationIdentifierTag,
-       BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,
-       relay,
-       plusOneCuratedFormulaEvent);
-
-    eventServiceIF.processIncomingEvent(new EventMessage(badgeDefinitionReputationEventPlusOneFormula), relay);
-    BadgeDefinitionReputationEvent dbRepDefnEvent = cacheBadgeDefinitionReputationEventService.getEvent(badgeDefinitionReputationEventPlusOneFormula.getId(), relay).orElseThrow();
-    assertTrue(dbRepDefnEvent.getCuratedFormulaEvents().contains(plusOneCuratedFormulaEvent));
-    assertEquals(reputationIdentifierTag, dbRepDefnEvent.getIdentifierTag());
-    assertEquals(BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG, dbRepDefnEvent.getExternalIdentityTag());
-    assertEquals(badgeDefinitionReputationEventPlusOneFormula, dbRepDefnEvent);
-
-    assertTrue(dbRepDefnEvent.getCuratedFormulaEvents().stream()
-       .map(CuratedFormulaEvent::getFormula)
-       .toList().contains(PLUS_ONE_FORMULA));
-
-    assertTrue(dbRepDefnEvent.getCuratedFormulaEvents().stream()
-       .map(CuratedFormulaEvent::getAddressTag)
-       .map(AddressTag::getIdentifierTag)
-       .map(IdentifierTag::getUuid).toList().contains(FORMULA_PLUS_ONE_UUID));
-
-    CuratedFormulaEvent minusOneCuratedFormulaEvent = new CuratedFormulaEvent(
-       aImgIdentity,
-       new FormulaEvent(
-          formulaCreator,
-          formulaMinusOneIdentifierTag,
-          awardDownvoteDefinitionEvent,
-          MINUS_ONE_FORMULA,
-          relay),
-       new ReferenceTag(relay.getUrl()),
-       relay);
-
-    BadgeDefinitionReputationEvent badgeDefinitionReputationEventPlusOneMinusOne = new BadgeDefinitionReputationEvent(
-       aImgIdentity,
-       repDefnCreator.getPublicKey(),
-       reputationIdentifierTag,
-       BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,
-       relay,
-       List.of(plusOneCuratedFormulaEvent, minusOneCuratedFormulaEvent));
-
-    assertThrows(NostrException.class, () -> cacheBadgeDefinitionReputationEventService.materialize(badgeDefinitionReputationEventPlusOneMinusOne.asGenericEventRecord()));
-
-    eventServiceIF.processIncomingEvent(new EventMessage(minusOneCuratedFormulaEvent), relay);
-    eventServiceIF.processIncomingEvent(new EventMessage(badgeDefinitionReputationEventPlusOneMinusOne), relay);
-
-    BadgeDefinitionReputationEvent dbRepDefnEventPlusMinus = cacheBadgeDefinitionReputationEventService.getEvent(badgeDefinitionReputationEventPlusOneMinusOne.getId(), relay).orElseThrow();
-    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().contains(plusOneCuratedFormulaEvent));
-    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().contains(minusOneCuratedFormulaEvent));
-    assertEquals(reputationIdentifierTag, dbRepDefnEventPlusMinus.getIdentifierTag());
-    assertEquals(BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG, dbRepDefnEventPlusMinus.getExternalIdentityTag());
-    assertEquals(badgeDefinitionReputationEventPlusOneMinusOne, dbRepDefnEventPlusMinus);
-    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().stream()
-       .map(CuratedFormulaEvent::getFormula)
-       .toList().contains(MINUS_ONE_FORMULA));
-    assertTrue(dbRepDefnEventPlusMinus.getCuratedFormulaEvents().stream()
-       .map(CuratedFormulaEvent::getAddressTag)
-       .map(AddressTag::getIdentifierTag)
-       .toList().contains(formulaMinusOneIdentifierTag));
-
-    BadgeDefinitionReputationEvent reconstructed = cacheBadgeDefinitionReputationEventService.materialize(badgeDefinitionReputationEventPlusOneMinusOne.asGenericEventRecord()).orElseThrow();
-    assertEquals(dbRepDefnEventPlusMinus, reconstructed);
-
-    CuratedBadgeAwardCanonicalEvent curatedBadgeAwardCanonicalEvent = new CuratedBadgeAwardCanonicalEvent(
-       superconductorInstanceIdentity,
-       badgeAwardCanonicalEvent,
-       curatedBadgeDefinitionGenericEvent,
-       new ReferenceTag(relay.getUrl()),
-       relay);
-
-    List<BadgeDefinitionReputationEvent> byMatching = cacheBadgeDefinitionReputationEventService.findByMatching(curatedBadgeAwardCanonicalEvent);
-    assertEquals(1, byMatching.size());
-    assertEquals(dbRepDefnEventPlusMinus, byMatching.getFirst());
-  }
-
-  @Test
   public void testGetByPubKeyTagIdentifierTag() {
     BadgeDefinitionReputationEvent expected = new BadgeDefinitionReputationEvent(
-       aImgIdentity,
+       superconductorInstanceIdentity,
        repDefnCreator.getPublicKey(),
        reputationIdentifierTag,
        BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,

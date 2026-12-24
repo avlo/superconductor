@@ -1,9 +1,11 @@
 package com.prosilion.superconductor.autoconfigure.curation.service.event.definition;
 
 import com.prosilion.nostr.NostrException;
+import com.prosilion.nostr.event.AddressableEvent;
 import com.prosilion.nostr.event.GenericEventRecord;
 import com.prosilion.nostr.event.curated.BadgeDefinitionReputationEvent;
 import com.prosilion.nostr.event.curated.CuratedBadgeAwardCanonicalEvent;
+import com.prosilion.nostr.event.curated.CuratedBadgeDefinitionGenericEvent;
 import com.prosilion.nostr.event.curated.CuratedFormulaEvent;
 import com.prosilion.nostr.tag.AddressTag;
 import com.prosilion.nostr.tag.ExternalIdentityTag;
@@ -18,14 +20,14 @@ import com.prosilion.superconductor.base.cache.CacheServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheKindAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceEventTagServiceIF;
+import lombok.NonNull;
+import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.NonNull;
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class CacheBadgeDefinitionReputationEventService extends CacheBadgeDefinitionAbstractEventService<BadgeDefinitionReputationEvent> implements CacheBadgeDefinitionReputationEventServiceIF {
@@ -54,26 +56,28 @@ public class CacheBadgeDefinitionReputationEventService extends CacheBadgeDefini
 
   @Override
   public List<BadgeDefinitionReputationEvent> findByMatching(CuratedBadgeAwardCanonicalEvent curatedBadgeAwardCanonicalEvent) {
-    return
-       cacheCuratedFormulaEventServiceIF.getByAuthorAndIdentifierTag(
-             curatedBadgeAwardCanonicalEvent.getPublicKey(),
-             cacheCuratedBadgeDefinitionGenericEventServiceIF.getEvent(
-                curatedBadgeAwardCanonicalEvent.getIdentifierTag().getUuid(), // hash(a3_0009Tag), aka ["a", "30009:BDG_DEF_UP_CREATOR_PK:BDG_DEF_UNIT_UP"]
-                curatedBadgeAwardCanonicalEvent.requireFirstTag(RelayTag.class).getRelay()).orElseThrow().getIdentifierTag())
-          .map(CuratedFormulaEvent::asAddressableEventAddressTag).map(this::getByDirect).stream().flatMap(Optional::stream).toList();
+    Optional<CuratedBadgeDefinitionGenericEvent> curatedBadgeDefinitionGenericEventOpt = cacheCuratedBadgeDefinitionGenericEventServiceIF.getEvent(
+       curatedBadgeAwardCanonicalEvent.getIdentifierTag().getUuid(),
+       curatedBadgeAwardCanonicalEvent.requireFirstTag(RelayTag.class).getRelay());
+
+    Optional<CuratedFormulaEvent> first = curatedBadgeDefinitionGenericEventOpt.stream()
+       .map(CuratedBadgeDefinitionGenericEvent::getBadgeDefinitionGenericEvent)
+       .map(AddressableEvent::asAddressableEventAddressTag)
+       .map(cacheCuratedFormulaEventServiceIF::getByDirect)
+       .flatMap(Optional::stream).findFirst();
+
+    return first
+       .map(CuratedFormulaEvent::asAddressableEventAddressTag).map(this::getByDirect).stream().flatMap(Optional::stream).toList();
   }
 
   @Override
   protected BadgeDefinitionReputationEvent createBadgeDefinitionEvent(
      @NonNull GenericEventRecord cacheBadgeDefinitionReputationEventGER) {
-
     log.debug("inside createBadgeDefinitionEvent(GenericEventRecord):\n  {}",
        cacheBadgeDefinitionReputationEventGER.createPrettyPrintJson());
     List<CuratedFormulaEvent> curatedFormulaEvents = getCuratedFormulaEvents(cacheBadgeDefinitionReputationEventGER);
-
     log.debug("received curatedFormulaEvents:\n  {}",
        curatedFormulaEvents.stream().map(CuratedFormulaEvent::createPrettyPrintJson).collect(Collectors.joining(",\n  ")));
-
     Map<AddressTag, CuratedFormulaEvent> addressTagCuratedFormulaEventMap = curatedFormulaEvents.stream()
        .collect(Collectors.toMap(
           CuratedFormulaEvent::asAddressableEventAddressTag,

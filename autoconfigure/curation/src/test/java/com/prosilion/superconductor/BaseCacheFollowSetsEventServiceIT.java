@@ -81,7 +81,7 @@ public abstract class BaseCacheFollowSetsEventServiceIT extends BaseIntegrationT
     cacheServiceIF.save(awardUpvoteDefinitionEvent);
 
     CuratedFormulaEvent plusOneCuratedFormulaEvent = new CuratedFormulaEvent(aImgIdentity,
-       new FormulaEvent(formulaCreator, formulaUpvoteIdentifierTag, awardUpvoteDefinitionEvent, PLUS_ONE_FORMULA, relay),
+       new FormulaEvent(formulaCreator, formulaPlusOneIdentifierTag, awardUpvoteDefinitionEvent, PLUS_ONE_FORMULA, relay),
        new ReferenceTag(relayUrl),
        relay);
     cacheServiceIF.save(plusOneCuratedFormulaEvent);

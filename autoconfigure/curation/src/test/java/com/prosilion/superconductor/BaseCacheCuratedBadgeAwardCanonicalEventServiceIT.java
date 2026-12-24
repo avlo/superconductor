@@ -50,7 +50,7 @@ public abstract class BaseCacheCuratedBadgeAwardCanonicalEventServiceIT extends 
        upvoteDefnCreator, upvoteIdentifierTag, relay);
 
     CuratedFormulaEvent plusOneCuratedFormulaEvent = new CuratedFormulaEvent(aImgIdentity,
-       new FormulaEvent(formulaCreator, formulaUpvoteIdentifierTag, awardUpvoteDefinitionEvent, PLUS_ONE_FORMULA, relay),
+       new FormulaEvent(formulaCreator, formulaPlusOneIdentifierTag, awardUpvoteDefinitionEvent, PLUS_ONE_FORMULA, relay),
        new ReferenceTag(relayUrl),
        relay);
 

@@ -43,15 +43,15 @@ public class DynamicReputationCalculatorTest extends BaseTestFixtures {
     super(Identity.create("fa11661b5f43c8f18f11861b4d553c47337dac9e351083b27320e311b7b324ac"));
     this.reputationCalculator = new ReputationCalculator(this.superconductorInstanceIdentity, relay.getUrl());
 
-    this.awardUpvoteDefinitionEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, formulaUpvoteIdentifierTag, relay);
-    this.awardDownvoteDefinitionEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, formulaDownvoteIdentifierTag, relay);
+    this.awardUpvoteDefinitionEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, formulaPlusOneIdentifierTag, relay);
+    this.awardDownvoteDefinitionEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, formulaMinusOneIdentifierTag, relay);
 
     this.plusOneCuratedFormulaEvent =
        new CuratedFormulaEvent(
           superconductorInstanceIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaUpvoteIdentifierTag,
+             formulaPlusOneIdentifierTag,
              awardUpvoteDefinitionEvent,
              PLUS_ONE_FORMULA,
              relay),
@@ -63,7 +63,7 @@ public class DynamicReputationCalculatorTest extends BaseTestFixtures {
           superconductorInstanceIdentity,
           new FormulaEvent(
              formulaCreator,
-             formulaDownvoteIdentifierTag,
+             formulaMinusOneIdentifierTag,
              awardDownvoteDefinitionEvent,
              MINUS_ONE_FORMULA,
              relay),
@@ -334,8 +334,8 @@ public class DynamicReputationCalculatorTest extends BaseTestFixtures {
   @Test
   void testCalculatorOneMinusOneVariant() {
     String VARIANT = "_VARIANT";
-    IdentifierTag formulaUpvoteIdentifierTagVariant = new IdentifierTag(FORMULA_UNIT_UPVOTE + VARIANT);
-    IdentifierTag badgeDefnIdentifierTagVariant = new IdentifierTag(AWARD_UNIT_UPVOTE + VARIANT);
+    IdentifierTag formulaUpvoteIdentifierTagVariant = new IdentifierTag(FORMULA_PLUS_ONE_UUID + VARIANT);
+    IdentifierTag badgeDefnIdentifierTagVariant = new IdentifierTag(AWARD_UNIT_UPVOTE_UUID + VARIANT);
 
     CuratedFormulaEvent secondFormulaShouldNotInterfereWithFirstFormula =
        new CuratedFormulaEvent(

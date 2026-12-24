@@ -53,7 +53,7 @@ public class ExpressionCalculatorTest extends BaseTestFixtures {
              afterimageInstanceIdentity,
              new FormulaEvent(
                 formulaCreator,
-                formulaUpvoteIdentifierTag,
+                formulaPlusOneIdentifierTag,
                 upvoteDefinitionEvent,
                 PLUS_ONE_FORMULA,
                 relay),
@@ -63,7 +63,7 @@ public class ExpressionCalculatorTest extends BaseTestFixtures {
              afterimageInstanceIdentity,
              new FormulaEvent(
                 formulaCreator,
-                formulaDownvoteIdentifierTag,
+                formulaMinusOneIdentifierTag,
                 downvoteDefinitionEvent,
                 MINUS_ONE_FORMULA,
                 relay),
@@ -81,7 +81,7 @@ public class ExpressionCalculatorTest extends BaseTestFixtures {
              afterimageInstanceIdentity,
              new FormulaEvent(
                 formulaCreator,
-                formulaUpvoteIdentifierTag,
+                formulaPlusOneIdentifierTag,
                 upvoteDefinitionEvent,
                 PLUS_ONE_FORMULA,
                 relay),
@@ -91,7 +91,7 @@ public class ExpressionCalculatorTest extends BaseTestFixtures {
              afterimageInstanceIdentity,
              new FormulaEvent(
                 formulaCreator,
-                formulaDownvoteIdentifierTag,
+                formulaMinusOneIdentifierTag,
                 downvoteDefinitionEvent,
                 PLUS_ONE_FORMULA,
                 relay),

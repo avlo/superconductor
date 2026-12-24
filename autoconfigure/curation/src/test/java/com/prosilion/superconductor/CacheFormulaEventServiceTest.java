@@ -11,7 +11,6 @@ import com.prosilion.nostr.user.PublicKey;
 import com.prosilion.superconductor.autoconfigure.base.service.event.CacheFormulaEventService;
 import com.prosilion.superconductor.autoconfigure.base.service.event.tag.CacheReferenceAddressTagService;
 import com.prosilion.superconductor.autoconfigure.base.service.event.tag.CacheReferenceEventTagService;
-import com.prosilion.superconductor.base.BaseIntegrationTestDirtiesContextFixtures;
 import com.prosilion.superconductor.base.cache.tag.CacheKindAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceAddressTagServiceIF;
 import java.util.List;
@@ -78,11 +77,11 @@ public class CacheFormulaEventServiceTest extends CacheServiceTestFixture<Formul
     PublicKey publicKey = formulaCreator.getPublicKey();
 
     assertThrows(NullPointerException.class, () -> cacheFormulaEventService.getBy(
-       null, formulaUpvoteIdentifierTag, relay));
+       null, formulaPlusOneIdentifierTag, relay));
     assertThrows(NullPointerException.class, () -> cacheFormulaEventService.getBy(
        publicKey, (IdentifierTag) null, relay));
     assertThrows(NullPointerException.class, () -> cacheFormulaEventService.getBy(
-       publicKey, formulaUpvoteIdentifierTag, null));
+       publicKey, formulaPlusOneIdentifierTag, null));
   }
 
   @Test
@@ -113,14 +112,14 @@ public class CacheFormulaEventServiceTest extends CacheServiceTestFixture<Formul
     CacheFormulaEventService cacheFormulaEventService = createCacheFormulaEventService();
 
     Optional<FormulaEvent> actual = cacheFormulaEventService.getBy(
-       formulaCreator.getPublicKey(), formulaUpvoteIdentifierTag, relay);
+       formulaCreator.getPublicKey(), formulaPlusOneIdentifierTag, relay);
 
     Assertions.assertEquals(eventId, actual.orElseThrow().getId());
     verify(cacheReferenceAddressTagServiceIF, Mockito.times(1)).getByExpanded(
        new AddressTag(
           event.getKind(),
           formulaCreator.getPublicKey(),
-          formulaUpvoteIdentifierTag,
+          formulaPlusOneIdentifierTag,
           relay));
     verify(cacheReferenceEventTagService, Mockito.times(1)).getEvent(eventId, relay);
   }
@@ -130,7 +129,7 @@ public class CacheFormulaEventServiceTest extends CacheServiceTestFixture<Formul
     AddressTag addressTag = new AddressTag(
        event.getKind(),
        formulaCreator.getPublicKey(),
-       formulaUpvoteIdentifierTag,
+       formulaPlusOneIdentifierTag,
        relay);
     doReturn(Optional.empty())
        .when(cacheReferenceAddressTagServiceIF)
@@ -138,7 +137,7 @@ public class CacheFormulaEventServiceTest extends CacheServiceTestFixture<Formul
     CacheFormulaEventService cacheFormulaEventService = createCacheFormulaEventService();
 
     Optional<FormulaEvent> actual = cacheFormulaEventService.getBy(
-       formulaCreator.getPublicKey(), formulaUpvoteIdentifierTag, relay);
+       formulaCreator.getPublicKey(), formulaPlusOneIdentifierTag, relay);
 
     assertEquals(Optional.empty(), actual);
     verify(cacheReferenceAddressTagServiceIF, Mockito.times(1)).getByExpanded(addressTag);
@@ -149,7 +148,7 @@ public class CacheFormulaEventServiceTest extends CacheServiceTestFixture<Formul
     AddressTag formulaAddressTag = new AddressTag(
        event.getKind(),
        formulaCreator.getPublicKey(),
-       formulaUpvoteIdentifierTag,
+       formulaPlusOneIdentifierTag,
        relay);
     doReturn(Optional.empty())
        .when(cacheServiceIF)
@@ -164,7 +163,7 @@ public class CacheFormulaEventServiceTest extends CacheServiceTestFixture<Formul
        cacheKindAddressTagServiceIF);
 
     Optional<FormulaEvent> actual = cacheFormulaEventService.getBy(
-       formulaCreator.getPublicKey(), formulaUpvoteIdentifierTag, relay);
+       formulaCreator.getPublicKey(), formulaPlusOneIdentifierTag, relay);
 
     Assertions.assertEquals(eventId, actual.orElseThrow().getId());
     verify(cacheServiceIF, Mockito.times(1)).getEventByKindAndAuthorPublicKeyAndIdentifierTag(
@@ -195,7 +194,7 @@ public class CacheFormulaEventServiceTest extends CacheServiceTestFixture<Formul
   @SneakyThrows
   @Override
   protected FormulaEvent createEvent() {
-    return new FormulaEvent(formulaCreator, formulaUpvoteIdentifierTag, awardDefinitionUpvoteEvent, PLUS_ONE_FORMULA, relay);
+    return new FormulaEvent(formulaCreator, formulaPlusOneIdentifierTag, awardDefinitionUpvoteEvent, PLUS_ONE_FORMULA, relay);
   }
 
   private CacheFormulaEventService createCacheFormulaEventService() {

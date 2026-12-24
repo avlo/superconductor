@@ -106,7 +106,7 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
        new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
 
     this.curatedFormulaEvent = new CuratedFormulaEvent(aImgIdentity,
-       new FormulaEvent(formulaCreator, formulaUpvoteIdentifierTag, badgeDefinitionGenericEvent, PLUS_ONE_FORMULA, relay),
+       new FormulaEvent(formulaCreator, formulaPlusOneIdentifierTag, badgeDefinitionGenericEvent, PLUS_ONE_FORMULA, relay),
        new ReferenceTag(relay.getUrl()),
        relay);
 

@@ -174,7 +174,7 @@ public class CacheBadgeSetsEventServiceTest extends CacheServiceTestFixture<Badg
        upvoteDefnCreator, upvoteIdentifierTag, relay);
 
     CuratedFormulaEvent formulaEvent = new CuratedFormulaEvent(aImgIdentity,
-       new FormulaEvent(formulaCreator, formulaUpvoteIdentifierTag, badgeDefinitionEvent, "+1", relay),
+       new FormulaEvent(formulaCreator, formulaPlusOneIdentifierTag, badgeDefinitionEvent, "+1", relay),
        new ReferenceTag(relay.getUrl()),
        relay);
 

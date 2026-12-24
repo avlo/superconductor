@@ -45,7 +45,7 @@ public abstract class BaseCacheCuratedFormulaEventServiceIT extends BaseIntegrat
 
     this.upvoteFormulaEvent = new FormulaEvent(
        formulaCreator,
-       formulaUpvoteIdentifierTag,
+       formulaPlusOneIdentifierTag,
        upvoteDefinitionEvent,
        PLUS_ONE_FORMULA,
        relay);
@@ -64,7 +64,7 @@ public abstract class BaseCacheCuratedFormulaEventServiceIT extends BaseIntegrat
 
     this.downvoteFormulaEvent = new FormulaEvent(
        formulaCreator,
-       formulaDownvoteIdentifierTag,
+       formulaMinusOneIdentifierTag,
        downvoteDefinitionEvent,
        MINUS_ONE_FORMULA,
        relay);
@@ -81,11 +81,12 @@ public abstract class BaseCacheCuratedFormulaEventServiceIT extends BaseIntegrat
 
   @Test
   public void testGetByPublicKeyIdentifierTagAndRelay() {
-    IdentifierTag expectedIdentifierTag = new IdentifierTag("1367861445");
+    IdentifierTag curatedBadgeDefnEventIdentifierTag = new IdentifierTag("1367861445");
+    IdentifierTag curatedFormulaUpvoteEventIdentifierTag = new IdentifierTag("-1057041578");
 
-    assertEquals(expectedIdentifierTag, AbstractSetsEvent.hashedAddressTag(upvoteDefinitionEvent.asAddressableEventAddressTag()));
-    assertEquals(expectedIdentifierTag, AbstractSetsEvent.hashedAddressTag(upvoteFormulaEvent.getAddressTag()));
-    assertEquals(expectedIdentifierTag, upvoteCuratedFormulaEvent.getIdentifierTag());
+    assertEquals(curatedBadgeDefnEventIdentifierTag, AbstractSetsEvent.hashedAddressTag(upvoteDefinitionEvent.asAddressableEventAddressTag()));
+    assertEquals(curatedBadgeDefnEventIdentifierTag, AbstractSetsEvent.hashedAddressTag(upvoteFormulaEvent.getAddressTag()));
+    assertEquals(curatedFormulaUpvoteEventIdentifierTag, upvoteCuratedFormulaEvent.getIdentifierTag());
 
     Optional<CuratedFormulaEvent> actual = cacheCuratedFormulaEventServiceIF.getByAuthorAndIdentifierTag(
        aImgIdentity.getPublicKey(),

@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FormulaEventTest extends BaseTestFixtures {
   public static final Relay relay = new Relay("ws://localhost:5555");
 
-  public final IdentifierTag upvoteIdentifierTag = new IdentifierTag(AWARD_UNIT_UPVOTE);
-  public final IdentifierTag downvoteIdentifierTag = new IdentifierTag(AWARD_UNIT_DOWNVOTE);
+  public final IdentifierTag upvoteIdentifierTag = new IdentifierTag(AWARD_UNIT_UPVOTE_UUID);
+  public final IdentifierTag downvoteIdentifierTag = new IdentifierTag(AWARD_UNIT_DOWNVOTE_UUID);
 
   public final Identity identity = Identity.generateRandomIdentity();
   public final PublicKey reputationDefinitionCreatorPublicKey = Identity.generateRandomIdentity().getPublicKey();
@@ -111,7 +111,7 @@ public class FormulaEventTest extends BaseTestFixtures {
   @Test
   void testDifferentContentDto() {
     BadgeDefinitionGenericEvent differentContentDto = new BadgeDefinitionGenericEvent(
-       identity, upvoteIdentifierTag, AWARD_UNIT_UPVOTE, relay);
+       identity, upvoteIdentifierTag, AWARD_UNIT_UPVOTE_UUID, relay);
 
     assertNotEquals(curatedFormulaEventUpvote, new FormulaEvent(identity, upvoteIdentifierTag, differentContentDto, "+2", relay));
   }
@@ -124,7 +124,7 @@ public class FormulaEventTest extends BaseTestFixtures {
           identity,
           reputationDefinitionCreatorPublicKey,
           new IdentifierTag(
-             TEST_UNIT_REPUTATION),
+             TEST_UNIT_REPUTATION_UUID),
           BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,
           relay,
           List.of(
@@ -147,7 +147,7 @@ public class FormulaEventTest extends BaseTestFixtures {
           identity,
           reputationDefinitionCreatorPublicKey,
           new IdentifierTag(
-             TEST_UNIT_REPUTATION),
+             TEST_UNIT_REPUTATION_UUID),
           BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG,
           relay,
           List.of(

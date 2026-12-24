@@ -206,7 +206,7 @@ public class CacheBadgeAwardReputationEventServiceTest
        new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
 
     CuratedFormulaEvent curatedFormulaEvent = new CuratedFormulaEvent(aImgIdentity,
-       new FormulaEvent(formulaCreator, formulaUpvoteIdentifierTag, badgeDefinitionGenericEvent, PLUS_ONE_FORMULA, relay),
+       new FormulaEvent(formulaCreator, formulaPlusOneIdentifierTag, badgeDefinitionGenericEvent, PLUS_ONE_FORMULA, relay),
        new ReferenceTag(relay.getUrl()),
        relay);
 

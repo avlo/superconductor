@@ -31,7 +31,7 @@ public abstract class AbstractCacheCuratedFormulaEventMessageSupplierRemoteIT ex
   protected FormulaEvent createFormulaEventContainingRelayTag() {
     return new FormulaEvent(
        formulaCreator,
-       formulaUpvoteIdentifierTag,
+       formulaPlusOneIdentifierTag,
        new BadgeDefinitionGenericEvent(
           upvoteDefnCreator,
           upvoteIdentifierTag,
@@ -43,7 +43,7 @@ public abstract class AbstractCacheCuratedFormulaEventMessageSupplierRemoteIT ex
   protected FormulaEvent createFormulaEventWithoutRelayTag() {
     return new FormulaEvent(
        formulaCreator,
-       formulaDownvoteIdentifierTag,
+       formulaMinusOneIdentifierTag,
        new BadgeDefinitionGenericEvent(
           upvoteDefnCreator,
           downvoteIdentifierTag),

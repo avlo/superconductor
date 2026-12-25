@@ -13,6 +13,7 @@ import com.prosilion.superconductor.autoconfigure.curation.service.event.definit
 import com.prosilion.superconductor.autoconfigure.curation.service.event.definition.CacheCuratedBadgeDefinitionGenericEventService;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceEventTagServiceIF;
+import com.prosilion.superconductor.base.service.event.CacheFormulaEventServiceIF;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static com.prosilion.superconductor.base.service.event.plugin.kind.type.SuperconductorKindType.BADGE_DEFINITION_REPUTATION_EXTERNAL_IDENTITY_TAG;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 public class CacheBadgeDefinitionReputationEventServiceTest extends CacheServiceTestFixture<BadgeDefinitionReputationEvent> {
@@ -28,6 +30,8 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
   CacheReferenceEventTagServiceIF cacheReferenceEventTagServiceIF;
   @Mock
   CacheReferenceAddressTagServiceIF cacheReferenceAddressTagServiceIF;
+  @Mock
+  CacheFormulaEventServiceIF cacheFormulaEventServiceIF;
   @Mock
   CacheCuratedFormulaEventServiceIF cacheCuratedFormulaEventServiceIF;
   @Mock
@@ -43,6 +47,7 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
        null,
        cacheReferenceEventTagServiceIF,
        cacheReferenceAddressTagServiceIF,
+       cacheFormulaEventServiceIF,
        cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventService,
        cacheKindAddressTagService));
@@ -50,6 +55,7 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
        cacheServiceIF,
        null,
        cacheReferenceAddressTagServiceIF,
+       cacheFormulaEventServiceIF,
        cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventService,
        cacheKindAddressTagService));
@@ -57,6 +63,7 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
        cacheServiceIF,
        cacheReferenceEventTagServiceIF,
        null,
+       cacheFormulaEventServiceIF,
        cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventService,
        cacheKindAddressTagService));
@@ -64,6 +71,7 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
        cacheServiceIF,
        cacheReferenceEventTagServiceIF,
        cacheReferenceAddressTagServiceIF,
+       cacheFormulaEventServiceIF,
        null,
        cacheCuratedBadgeDefinitionGenericEventService,
        cacheKindAddressTagService));
@@ -71,6 +79,7 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
        cacheServiceIF,
        cacheReferenceEventTagServiceIF,
        cacheReferenceAddressTagServiceIF,
+       cacheFormulaEventServiceIF,
        cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventService,
        null));
@@ -124,6 +133,7 @@ public class CacheBadgeDefinitionReputationEventServiceTest extends CacheService
        cacheServiceIF,
        cacheReferenceEventTagServiceIF,
        cacheReferenceAddressTagServiceIF,
+       cacheFormulaEventServiceIF,
        cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventService,
        cacheKindAddressTagService);

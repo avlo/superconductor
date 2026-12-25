@@ -54,12 +54,10 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-
 import static com.prosilion.superconductor.base.service.event.plugin.kind.type.SuperconductorKindType.BADGE_AWARD_REPUTATION_KIND_TYPE;
 import static com.prosilion.superconductor.base.service.event.plugin.kind.type.SuperconductorKindType.BADGE_DEFINITION_REPUTATION_KIND_TYPE;
 
@@ -98,6 +96,7 @@ public class EventCurationActiveConfig {
      @NonNull CacheServiceIF cacheServiceIF,
      @NonNull CacheReferenceEventTagService cacheDereferenceEventTagService,
      @NonNull CacheReferenceAddressTagService cacheDereferenceAddressTagService,
+     @NonNull CacheFormulaEventServiceIF cacheFormulaEventServiceIF,
      @NonNull CacheCuratedFormulaEventService cacheCuratedFormulaEventService,
      @NonNull CacheCuratedBadgeDefinitionGenericEventServiceIF cacheCuratedBadgeDefinitionGenericEventServiceIF,
      @NonNull CacheKindAddressTagServiceIF cacheKindAddressTagServiceIF) {
@@ -105,6 +104,7 @@ public class EventCurationActiveConfig {
        cacheServiceIF,
        cacheDereferenceEventTagService,
        cacheDereferenceAddressTagService,
+       cacheFormulaEventServiceIF,
        cacheCuratedFormulaEventService,
        cacheCuratedBadgeDefinitionGenericEventServiceIF,
        cacheKindAddressTagServiceIF);

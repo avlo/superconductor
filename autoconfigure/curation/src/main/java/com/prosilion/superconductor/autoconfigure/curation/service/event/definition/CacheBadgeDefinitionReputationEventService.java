@@ -2,6 +2,8 @@ package com.prosilion.superconductor.autoconfigure.curation.service.event.defini
 
 import com.prosilion.nostr.NostrException;
 import com.prosilion.nostr.event.AddressableEvent;
+import com.prosilion.nostr.event.BadgeDefinitionGenericEvent;
+import com.prosilion.nostr.event.FormulaEvent;
 import com.prosilion.nostr.event.GenericEventRecord;
 import com.prosilion.nostr.event.curated.BadgeDefinitionReputationEvent;
 import com.prosilion.nostr.event.curated.CuratedBadgeAwardCanonicalEvent;
@@ -20,6 +22,7 @@ import com.prosilion.superconductor.base.cache.CacheServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheKindAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceEventTagServiceIF;
+import com.prosilion.superconductor.base.service.event.CacheFormulaEventServiceIF;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import java.util.List;
@@ -34,6 +37,7 @@ public class CacheBadgeDefinitionReputationEventService extends CacheBadgeDefini
   public static final String NON_EXISTENT_ADDRESS_TAG = "cacheBadgeDefinitionReputationEventGER:%n  %s%nis missing required AddressTag: %s";
 
   private final CacheKindAddressTagServiceIF cacheKindAddressTagServiceIF;
+  private final CacheFormulaEventServiceIF cacheFormulaEventServiceIF;
   private final CacheCuratedFormulaEventServiceIF cacheCuratedFormulaEventServiceIF;
   private final CacheCuratedBadgeDefinitionGenericEventServiceIF cacheCuratedBadgeDefinitionGenericEventServiceIF;
 
@@ -41,10 +45,12 @@ public class CacheBadgeDefinitionReputationEventService extends CacheBadgeDefini
      @NonNull CacheServiceIF cacheServiceIF,
      @NonNull CacheReferenceEventTagServiceIF cacheReferenceEventTagServiceIF,
      @NonNull CacheReferenceAddressTagServiceIF cacheReferenceAddressTagServiceIF,
+     @NonNull CacheFormulaEventServiceIF cacheFormulaEventServiceIF,
      @NonNull CacheCuratedFormulaEventServiceIF cacheCuratedFormulaEventServiceIF,
      @NonNull CacheCuratedBadgeDefinitionGenericEventServiceIF cacheCuratedBadgeDefinitionGenericEventServiceIF,
      @NonNull CacheKindAddressTagServiceIF cacheKindAddressTagServiceIF) {
     super(cacheServiceIF, cacheReferenceEventTagServiceIF, cacheReferenceAddressTagServiceIF);
+    this.cacheFormulaEventServiceIF = cacheFormulaEventServiceIF;
     this.cacheCuratedFormulaEventServiceIF = cacheCuratedFormulaEventServiceIF;
     this.cacheKindAddressTagServiceIF = cacheKindAddressTagServiceIF;
     this.cacheCuratedBadgeDefinitionGenericEventServiceIF = cacheCuratedBadgeDefinitionGenericEventServiceIF;
@@ -60,14 +66,25 @@ public class CacheBadgeDefinitionReputationEventService extends CacheBadgeDefini
        curatedBadgeAwardCanonicalEvent.getIdentifierTag().getUuid(),
        curatedBadgeAwardCanonicalEvent.requireFirstTag(RelayTag.class).getRelay());
 
-    Optional<CuratedFormulaEvent> first = curatedBadgeDefinitionGenericEventOpt.stream()
+    List<FormulaEvent> formulaEventList = curatedBadgeDefinitionGenericEventOpt.stream()
        .map(CuratedBadgeDefinitionGenericEvent::getBadgeDefinitionGenericEvent)
+       .map(BadgeDefinitionGenericEvent::asAddressableEventAddressTag)
+       .map(cacheFormulaEventServiceIF::getByDirect)
+       .flatMap(Optional::stream).toList();
+
+    List<IdentifierTag> identifierTagList = formulaEventList.stream().map(formulaEvent ->
+       CuratedFormulaEvent.hashedAddressTagIdentifierTag(
+          formulaEvent.getAddressTag(), formulaEvent.getIdentifierTag())).toList();
+
+    Optional<CuratedFormulaEvent> curatedFormulaEvent = formulaEventList.stream()
        .map(AddressableEvent::asAddressableEventAddressTag)
        .map(cacheCuratedFormulaEventServiceIF::getByDirect)
-       .flatMap(Optional::stream).findFirst();
+       .flatMap(Optional::stream)
+       .filter(event ->
+          identifierTagList.contains(event.getIdentifierTag())).findFirst();
 
-    return first
-       .map(CuratedFormulaEvent::asAddressableEventAddressTag).map(this::getByDirect).stream().flatMap(Optional::stream).toList();
+    return curatedFormulaEvent.map(AddressableEvent::asAddressableEventAddressTag)
+       .map(this::getByDirect).stream().flatMap(Optional::stream).toList();
   }
 
   @Override

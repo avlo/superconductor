@@ -1,6 +1,5 @@
 package com.prosilion.superconductor.event;
 
-import com.prosilion.nostr.NostrException;
 import com.prosilion.nostr.event.BadgeAwardCanonicalEvent;
 import com.prosilion.nostr.event.BadgeDefinitionGenericEvent;
 import com.prosilion.nostr.event.EventIF;
@@ -27,6 +26,7 @@ import com.prosilion.superconductor.base.cache.CacheServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheKindAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceAddressTagServiceIF;
 import com.prosilion.superconductor.base.cache.tag.CacheReferenceEventTagServiceIF;
+import com.prosilion.superconductor.base.service.event.CacheFormulaEventServiceIF;
 import com.prosilion.superconductor.base.service.event.EventServiceIF;
 import io.github.tobi.laa.spring.boot.embedded.redis.standalone.EmbeddedRedisStandalone;
 import lombok.NonNull;
@@ -57,7 +57,6 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
   private final CuratedFormulaEvent plusOneCuratedFormulaEvent;
   private final CuratedFormulaEvent minusOneCuratedFormulaEvent;
   private final CacheBadgeDefinitionReputationEventService cacheBadgeDefinitionReputationEventService;
-  private final CacheCuratedFormulaEventService cacheCuratedFormulaEventService;
 
   private final Relay relay;
   private final EventServiceIF eventServiceIF;
@@ -82,7 +81,6 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
     this.eventServiceIF = eventServiceIF;
     this.cacheServiceIF = cacheServiceIF;
     this.cacheBadgeDefinitionReputationEventService = cacheBadgeDefinitionReputationEventService;
-    this.cacheCuratedFormulaEventService = cacheCuratedFormulaEventService;
     this.relay = new Relay(relayUri);
 
     BadgeDefinitionGenericEvent badgeDefinitionUpvoteEvent = new BadgeDefinitionGenericEvent(upvoteDefnCreator, upvoteIdentifierTag, relay);
@@ -214,7 +212,9 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
        mock(CacheReferenceEventTagServiceIF.class);
     CacheReferenceAddressTagServiceIF cacheReferenceAddressTagServiceIF =
        mock(CacheReferenceAddressTagServiceIF.class);
-    CacheCuratedFormulaEventServiceIF cacheFormulaEventServiceIF =
+    CacheFormulaEventServiceIF cacheFormulaEventServiceIF =
+       mock(CacheFormulaEventServiceIF.class);
+    CacheCuratedFormulaEventServiceIF cacheCuratedFormulaEventServiceIF =
        mock(CacheCuratedFormulaEventServiceIF.class);
     CacheKindAddressTagServiceIF cacheKindAddressTagServiceIF =
        mock(CacheKindAddressTagServiceIF.class);
@@ -226,6 +226,7 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
        cacheReferenceEventTagServiceIF,
        cacheReferenceAddressTagServiceIF,
        cacheFormulaEventServiceIF,
+       cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventServiceIF,
        cacheKindAddressTagServiceIF));
     assertThrows(NullPointerException.class, () -> new CacheBadgeDefinitionReputationEventService(
@@ -233,6 +234,7 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
        null,
        cacheReferenceAddressTagServiceIF,
        cacheFormulaEventServiceIF,
+       cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventServiceIF,
        cacheKindAddressTagServiceIF));
     assertThrows(NullPointerException.class, () -> new CacheBadgeDefinitionReputationEventService(
@@ -240,12 +242,14 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
        cacheReferenceEventTagServiceIF,
        null,
        cacheFormulaEventServiceIF,
+       cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventServiceIF,
        cacheKindAddressTagServiceIF));
     assertThrows(NullPointerException.class, () -> new CacheBadgeDefinitionReputationEventService(
        cacheServiceIF,
        cacheReferenceEventTagServiceIF,
        cacheReferenceAddressTagServiceIF,
+       cacheFormulaEventServiceIF,
        null,
        cacheCuratedBadgeDefinitionGenericEventServiceIF,
        cacheKindAddressTagServiceIF));
@@ -254,6 +258,7 @@ public class CacheBadgeDefinitionReputationEventServiceIT extends BaseIntegratio
        cacheReferenceEventTagServiceIF,
        cacheReferenceAddressTagServiceIF,
        cacheFormulaEventServiceIF,
+       cacheCuratedFormulaEventServiceIF,
        cacheCuratedBadgeDefinitionGenericEventServiceIF,
        null));
   }
